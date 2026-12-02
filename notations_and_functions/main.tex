@@ -1,0 +1,247 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{array,booktabs,tabularx}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[numbers]{natbib}
+\usepackage{url}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+\setlist{nosep,leftmargin=*}
+\lstset{basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true,showstringspaces=false}
+\title{Notations and Functions}
+\author{}
+\date{2026/11/20}
+\begin{document}
+\maketitle
+
+
+\section*{1. Notation and Target Order}
+
+\begin{itemize}
+\item $N$: Number of images used in a given stage. \texttt{total}, \texttt{val\_\allowbreak{}size}
+\item $B$: Number of images in a batch. \texttt{images.\allowbreak{}size(\allowbreak{}0)}, \texttt{targets.\allowbreak{}size(\allowbreak{}0)}
+\item $K = 5$: 5 categoreis of biomass. \texttt{num\_\allowbreak{}classes}
+\item $y_{ij}$: Ground-truth value for target $j$ of sample $i$. \texttt{targets}, \texttt{targets\_\allowbreak{}all}
+\item $\hat{y}_{ij}$: Model prediction. \texttt{outputs}, \texttt{predictions\_\allowbreak{}all}
+
+\end{itemize}
+The targets and their validation weights appear in this order:
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{l X c}
+\toprule
+$j$ & Target & Weight $w_j$ \\
+\midrule
+1 & \texttt{Dry\_\allowbreak{}Green\_\allowbreak{}g} & 0.1 \\
+2 & \texttt{Dry\_\allowbreak{}Dead\_\allowbreak{}g} & 0.1 \\
+3 & \texttt{Dry\_\allowbreak{}Clover\_\allowbreak{}g} & 0.1 \\
+4 & \texttt{GDM\_\allowbreak{}g} & 0.2 \\
+5 & \texttt{Dry\_\allowbreak{}Total\_\allowbreak{}g} & 0.5 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section*{2. Training Loss: Mean Squared Error (MSE)}
+
+\subsection*{2.1 $\mathcal{L}_{\mathrm{train,epoch}}$ (Epoch Training Mean Squared Error)}
+
+\begin{enumerate}
+\item Equation~\citep{liao2025estimatingpasturebiomasstopview}:
+
+\[
+\mathcal{L}_{\mathrm{train,epoch}}
+=\frac{1}{N_{\mathrm{train}}K}
+\sum_{i=1}^{N_{\mathrm{train}}}\sum_{j=1}^{K}
+\left(\hat{y}_{ij}-y_{ij}\right)^2
+=\frac{\texttt{running\_loss}}{\texttt{total}},
+\qquad K=5.
+\]
+
+\item Unit: $g^2$.
+
+\item A lower epoch training MSE indicates smaller average prediction errors observed during that training epoch. Here, $N_{\mathrm{train}}$ is the number of training images processed in the epoch, and $\hat y_{ij}$ is the prediction made when training image $i$ was processed. The squared errors are averaged over all training images and all five targets, giving each image and target equal weight. Since model parameters are updated throughout the epoch, the predictions are recorded at their respective training steps; this is not a fresh evaluation of the final model over the training set.
+
+\item Related variables in \texttt{baseline.\allowbreak{}ipynb}:
+\begin{enumerate}
+\item Defined in \texttt{\# 2.\allowbreak{} Training and Evaluation Loops}: \texttt{criterion = nn.\allowbreak{}MSELoss(\allowbreak{})} defines the MSE calculation with equal target weights.
+\item In \texttt{\# Run training}: \texttt{running\_\allowbreak{}loss} accumulates $\frac{1}{K}\sum_i\sum_j(\hat y_{ij}-y_{ij})^2$, and \texttt{total} counts processed training images, $N_{\mathrm{train}}$. Both are reset to zero at the start of each epoch.
+\item In \texttt{\# Run training}: \texttt{train\_\allowbreak{}loss = running\_\allowbreak{}loss / total} calculates the epoch training MSE; it is stored in \texttt{train\_\allowbreak{}loss\_\allowbreak{}list\_\allowbreak{}per\_\allowbreak{}epoch} and printed as \texttt{Train Loss}.
+\item Defined in \texttt{\# 2.\allowbreak{} Training and Evaluation Loops}: \texttt{optimizer = optim.\allowbreak{}AdamW(\allowbreak{}model.\allowbreak{}fc.\allowbreak{}parameters(\allowbreak{}),\allowbreak{} lr=1e-3,\allowbreak{} weight\_\allowbreak{}decay=0.\allowbreak{}1)} updates only the linear layer; the ResNet50 backbone remains frozen. Weight decay is applied by the optimizer and is not explicitly added to the reported MSE.
+
+\end{enumerate}
+\end{enumerate}
+\section*{3. Validation Functions}
+
+\texttt{evaluate(\allowbreak{}model,\allowbreak{} dataloader,\allowbreak{} criterion,\allowbreak{} device)} calls \texttt{model.\allowbreak{}eval(\allowbreak{})} and computes predictions under \texttt{torch.\allowbreak{}no\_\allowbreak{}grad(\allowbreak{})} without updating parameters. It returns:
+
+\begin{lstlisting}[language=Python]
+return epoch_loss, weighted_r2, wrss, wtss
+\end{lstlisting}
+
+\subsection*{3.1 $\mathrm{MSE}$ (Mean Squared Error)}
+
+\begin{enumerate}
+\item Equation~\citep{liao2025estimatingpasturebiomasstopview}:
+
+\[
+\mathrm{MSE}
+=\frac{1}{NK}\sum_{i=1}^{N}\sum_{j=1}^{K}
+\left(\hat{y}_{ij}-y_{ij}\right)^2,
+\qquad K=5.
+\]
+
+\item Unit: $g^2$.
+
+\item A lower MSE indicates smaller prediction errors on the same validation set. All five targets have equal weight. MSE is a squared-error metric, not a standard deviation.
+
+\item Related variables in \texttt{baseline.\allowbreak{}ipynb}:
+\begin{enumerate}
+\item Defined in \texttt{\# 2.\allowbreak{} Training and Evaluation Loops}: \texttt{criterion = nn.\allowbreak{}MSELoss(\allowbreak{})}; the current batch MSE is \texttt{loss = criterion(\allowbreak{}outputs,\allowbreak{} targets)}.
+\item In \texttt{evaluate(\allowbreak{})}: \texttt{epoch\_\allowbreak{}loss = running\_\allowbreak{}loss / total}, where \texttt{running\_\allowbreak{}loss} accumulates batch MSE multiplied by the actual batch size, and \texttt{total} is the validation sample count $N$.
+\item In \texttt{\# Run training}: the returned \texttt{epoch\_\allowbreak{}loss} is received as \texttt{val\_\allowbreak{}loss} and stored in \texttt{val\_\allowbreak{}loss\_\allowbreak{}list\_\allowbreak{}per\_\allowbreak{}epoch}.
+
+\end{enumerate}
+\end{enumerate}
+\subsection*{3.2 $\bar{y}_w$ (Global Weighted Mean of All Ground-truth Values)}
+
+\begin{enumerate}
+\item Equation~\citep{liao2025estimatingpasturebiomasstopview}:
+
+\[
+\bar{y}_w
+=\frac{\sum_{i=1}^{N}\sum_{j=1}^{K}w_j y_{ij}}
+{\sum_{i=1}^{N}\sum_{j=1}^{K}w_j}
+\]
+
+\item Unit: $g$.
+
+\item This is the weighted average of the sum of mass of 5 different biomass across a given range.
+
+\item Related variables in \texttt{baseline.\allowbreak{}ipynb}:
+\begin{enumerate}
+\item In \texttt{evaluate(\allowbreak{})}: \texttt{targets\_\allowbreak{}all} contains all validation ground-truth values $y_{ij}$; \texttt{weights} contains $w_j$ in target order: \texttt{[0.\allowbreak{}1,\allowbreak{} 0.\allowbreak{}1,\allowbreak{} 0.\allowbreak{}1,\allowbreak{} 0.\allowbreak{}2,\allowbreak{} 0.\allowbreak{}5]}.
+\item In \texttt{evaluate(\allowbreak{})}: \texttt{weighted\_\allowbreak{}mean} is the computed scalar $\bar y_w$ and is used to calculate \texttt{wtss}.
+\item In \texttt{\# Run training}: there is no receiving variable; \texttt{weighted\_\allowbreak{}mean} is internal to \texttt{evaluate(\allowbreak{})} and is not returned.
+
+\end{enumerate}
+\end{enumerate}
+\subsection*{3.3 $SS_{\mathrm{res}}$ (Weighted Residual Sum of Squares)}
+
+\begin{enumerate}
+\item Equation~\citep{liao2025estimatingpasturebiomasstopview}:
+
+\[
+\mathrm{WRSS}
+=\sum_{i=1}^{N}\sum_{j=1}^{K}
+w_j\left(y_{ij}-\hat{y}_{ij}\right)^2.
+\]
+
+\item Unit: $g^2$.
+
+\item A lower WRSS indicates smaller weighted prediction errors on the same validation set. WRSS is zero when all predictions are exact. It is a sum rather than an average, so it depends on the number of validation images. It is the numerator of the error ratio in weighted R\textsuperscript{2}.
+
+\item Related variables in \texttt{baseline.\allowbreak{}ipynb}:
+\begin{enumerate}
+\item In \texttt{evaluate(\allowbreak{})}: \texttt{targets\_\allowbreak{}all} contains $y_{ij}$, \texttt{predictions\_\allowbreak{}all} contains $\hat y_{ij}$, and \texttt{weights} contains the dimensionless target weights $w_j$.
+\item In \texttt{evaluate(\allowbreak{})}: \texttt{wrss} is the weighted sum of squared differences between \texttt{targets\_\allowbreak{}all} and \texttt{predictions\_\allowbreak{}all}.
+\item In \texttt{\# Run training}: the returned \texttt{wrss} is received as \texttt{val\_\allowbreak{}wrss}; it is not stored in a per-epoch history list.
+
+\end{enumerate}
+\end{enumerate}
+\subsection*{3.4 $SS_{\mathrm{tot}}$ (Weighted Total Sum of Squares)}
+
+\begin{enumerate}
+\item Equation~\citep{liao2025estimatingpasturebiomasstopview}:
+
+\[
+\mathrm{WTSS}
+=\sum_{i=1}^{N}\sum_{j=1}^{K}
+w_j\left(y_{ij}-\bar{y}_w\right)^2.
+\]
+
+\item Unit: $g^2$.
+
+\item WTSS measures the total weighted variation of the ground-truth values around the weighted global mean. It equals the WRSS of a baseline that always predicts $\bar y_w$ for every target and sample. It is fixed for a given validation set and weights, so neither a higher nor a lower value indicates a better model. It is the denominator in weighted R\textsuperscript{2} and must be greater than zero for that calculation.
+
+\item Related variables in \texttt{baseline.\allowbreak{}ipynb}:
+\begin{enumerate}
+\item In \texttt{evaluate(\allowbreak{})}: \texttt{targets\_\allowbreak{}all} contains $y_{ij}$, \texttt{weighted\_\allowbreak{}mean} is $\bar y_w$, and \texttt{weights} contains $w_j$.
+\item In \texttt{evaluate(\allowbreak{})}: \texttt{wtss} is the weighted sum of squared differences between \texttt{targets\_\allowbreak{}all} and \texttt{weighted\_\allowbreak{}mean}; it does not use model predictions.
+\item In \texttt{\# Run training}: the returned \texttt{wtss} is received as \texttt{val\_\allowbreak{}wtss}; it is not stored in a per-epoch history list.
+
+\end{enumerate}
+\end{enumerate}
+\subsection*{3.5 $R_w^2$ (Weighted Coefficient of Determination)}
+
+\begin{enumerate}
+\item Equation~\citep{liao2025estimatingpasturebiomasstopview}:
+
+\[
+R_w^2=1-\frac{\mathrm{WRSS}}{\mathrm{WTSS}},
+\qquad \mathrm{WTSS}>0.
+\]
+
+\item Unit: Dimensionless, because both WRSS and WTSS have units of $g^2$.
+
+\item A higher weighted R\textsuperscript{2} indicates a better model relative to the weighted-global-mean baseline. A value of 1 means exact predictions; 0 means the same weighted error as that baseline; a negative value means greater error than the baseline. One global score is calculated over the entire validation set, rather than averaging batch scores or separate target scores. The current implementation does not handle \texttt{wtss == 0}.
+
+\item Related variables in \texttt{baseline.\allowbreak{}ipynb}:
+\begin{enumerate}
+\item In \texttt{evaluate(\allowbreak{})}: \texttt{wrss} is the model's weighted squared error, and \texttt{wtss} is the weighted-global-mean baseline's squared error.
+\item In \texttt{evaluate(\allowbreak{})}: \texttt{weighted\_\allowbreak{}r2 = 1.\allowbreak{}0 - (\allowbreak{}wrss / wtss)}.
+\item In \texttt{\# Run training}: the returned \texttt{weighted\_\allowbreak{}r2} is received as \texttt{val\_\allowbreak{}r2} and stored in \texttt{val\_\allowbreak{}r2\_\allowbreak{}list\_\allowbreak{}per\_\allowbreak{}epoch}.
+
+\end{enumerate}
+\end{enumerate}
+\section*{4. Current Logging and History}
+
+Each epoch calls:
+
+\begin{lstlisting}[language=Python]
+val_loss, val_r2, val_wrss, val_wtss = evaluate(
+    model, val_loader, criterion, device
+)
+\end{lstlisting}
+
+\texttt{val\_\allowbreak{}loss} and \texttt{val\_\allowbreak{}r2} are stored in \texttt{val\_\allowbreak{}loss\_\allowbreak{}list\_\allowbreak{}per\_\allowbreak{}epoch} and \texttt{val\_\allowbreak{}r2\_\allowbreak{}list\_\allowbreak{}per\_\allowbreak{}epoch}, respectively, and printed in the training log. WRSS and WTSS are computed and returned, but are not appended to per-epoch history lists. Validation R\textsuperscript{2} is used for evaluation and does not participate in backpropagation.
+
+\section*{Dataset Table}
+
+Table 2: Dataset variables and availability across splits~\citep{liao2025estimatingpasturebiomasstopview}
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{l >{\raggedright\arraybackslash}X l c c}
+\toprule
+Column & Description & Unit & Train & Val/Test \\
+\midrule
+\texttt{image\_\allowbreak{}path} & Path to corresponding image & - & \(\checkmark\) & \(\checkmark\) \\
+\texttt{Sampling\_\allowbreak{}Date} & Collection date & YYYY-MM-DD & \(\checkmark\) & \(\times\) \\
+\texttt{State} & Australian state & - & \(\checkmark\) & \(\times\) \\
+\texttt{Species} & Pasture species (by biomass) & - & \(\checkmark\) & \(\times\) \\
+\texttt{Pre\_\allowbreak{}GSHH\_\allowbreak{}NDVI} & NDVI from GreenSeeker & 0-1 & \(\checkmark\) & \(\times\) \\
+\texttt{Height\_\allowbreak{}Ave\_\allowbreak{}cm} & Average height (falling plate) & cm & \(\checkmark\) & \(\times\) \\
+\texttt{Dry\_\allowbreak{}Green\_\allowbreak{}g} & Green vegetation other than clover & grams & \(\checkmark\) & \(\checkmark\) \\
+\texttt{Dry\_\allowbreak{}Dead\_\allowbreak{}g} & Senescent material & grams & \(\checkmark\) & \(\checkmark\) \\
+\texttt{Dry\_\allowbreak{}Clover\_\allowbreak{}g} & Clover component & grams & \(\checkmark\) & \(\checkmark\) \\
+\texttt{GDM\_\allowbreak{}g} & Green dry matter (Green + Clover) & grams & \(\checkmark\) & \(\checkmark\) \\
+\texttt{Dry\_\allowbreak{}Total\_\allowbreak{}g} & Total biomass (all components) & grams & \(\checkmark\) & \(\checkmark\) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+\end{document}

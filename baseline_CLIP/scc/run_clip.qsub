@@ -1,0 +1,44 @@
+#!/bin/bash -l
+#$ -P ec500wc
+#$ -N clip_matched
+#$ -l gpus=1
+#$ -l gpu_c=7.0
+#$ -l h_rt=04:00:00
+#$ -pe omp 4
+#$ -j y
+#$ -o logs/clip_matched_$JOB_ID.log
+#$ -cwd
+
+# cd /projectnb/ec500wc/projects/project_team_9/baseline_CLIP
+# mkdir -p logs outputs
+# qsub scc/run_clip.qsub
+
+set -euo pipefail
+
+PROJECT_ROOT="/projectnb/ec500wc/projects/project_team_9/baseline_CLIP"
+DATA_ROOT="/projectnb/ec500wc/projects/project_team_9/CSIRO_image2biomass"
+cd "$PROJECT_ROOT"
+mkdir -p logs outputs
+
+echo "Host: $(hostname)"
+echo "Job start: $(date)"
+ls -ld "$DATA_ROOT" "$PROJECT_ROOT"
+nvidia-smi || true
+
+export PATH="$HOME/.local/bin:$PATH"
+module load python3/3.10.12 || true
+source ~/.bashrc || true
+
+python -c "import torch; print(torch.__version__, torch.cuda.is_available(), torch.cuda.get_device_name(0) if torch.cuda.is_available() else None)"
+
+python scc/train_clip_scc.py \
+  --data-root "$DATA_ROOT" \
+  --project-root "$PROJECT_ROOT" \
+  --out-dir "$PROJECT_ROOT/outputs" \
+  --epochs 200 \
+  --batch-size 64 \
+  --weight-decay 0.1 \
+  --lr 1e-3 \
+  --seed 42
+
+echo "Job end: $(date)"

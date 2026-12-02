@@ -1,0 +1,130 @@
+torch: 2.6.0+cu124
+cuda built: 12.4
+cuda available: True
+GPU count: 1
+  [0] Tesla V100-SXM2-16GB  VRAM=15.8 GB
+using DEVICE = cuda
+data root = /projectnb/ec500wc/projects/project_team_9/CSIRO_image2biomass
+train 357 test 805
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights: 100%|██████████| 398/398 [00:00<00:00, 26316.48it/s]
+CLIP features:   0%|          | 0/12 [00:00<?, ?it/s]CLIP features:   8%|▊         | 1/12 [00:04<00:48,  4.43s/it]CLIP features:  17%|█▋        | 2/12 [00:06<00:31,  3.17s/it]CLIP features:  25%|██▌       | 3/12 [00:08<00:24,  2.70s/it]CLIP features:  33%|███▎      | 4/12 [00:11<00:19,  2.50s/it]CLIP features:  42%|████▏     | 5/12 [00:13<00:16,  2.36s/it]CLIP features:  50%|█████     | 6/12 [00:15<00:13,  2.32s/it]CLIP features:  58%|█████▊    | 7/12 [00:17<00:11,  2.27s/it]CLIP features:  67%|██████▋   | 8/12 [00:19<00:08,  2.23s/it]CLIP features:  75%|███████▌  | 9/12 [00:21<00:06,  2.21s/it]CLIP features:  83%|████████▎ | 10/12 [00:24<00:04,  2.23s/it]CLIP features:  92%|█████████▏| 11/12 [00:26<00:02,  2.21s/it]CLIP features: 100%|██████████| 12/12 [00:26<00:00,  1.67s/it]CLIP features: 100%|██████████| 12/12 [00:26<00:00,  2.23s/it]
+saved cache: /projectnb/ec500wc/projects/project_team_9/baseline_CLIP/outputs/cache_clip/train__openai__clip-vit-base-patch32.npy (357, 512)
+CLIP features:   0%|          | 0/26 [00:00<?, ?it/s]CLIP features:   4%|▍         | 1/26 [00:02<00:55,  2.22s/it]CLIP features:   8%|▊         | 2/26 [00:04<00:54,  2.25s/it]CLIP features:  12%|█▏        | 3/26 [00:06<00:51,  2.26s/it]CLIP features:  15%|█▌        | 4/26 [00:09<00:49,  2.26s/it]CLIP features:  19%|█▉        | 5/26 [00:11<00:47,  2.29s/it]CLIP features:  23%|██▎       | 6/26 [00:13<00:45,  2.28s/it]CLIP features:  27%|██▋       | 7/26 [00:15<00:43,  2.28s/it]CLIP features:  31%|███       | 8/26 [00:18<00:41,  2.28s/it]CLIP features:  35%|███▍      | 9/26 [00:20<00:39,  2.31s/it]CLIP features:  38%|███▊      | 10/26 [00:22<00:36,  2.28s/it]CLIP features:  42%|████▏     | 11/26 [00:25<00:34,  2.32s/it]CLIP features:  46%|████▌     | 12/26 [00:27<00:32,  2.30s/it]CLIP features:  50%|█████     | 13/26 [00:29<00:30,  2.32s/it]CLIP features:  54%|█████▍    | 14/26 [00:32<00:28,  2.36s/it]CLIP features:  58%|█████▊    | 15/26 [00:34<00:26,  2.37s/it]CLIP features:  62%|██████▏   | 16/26 [00:37<00:24,  2.42s/it]CLIP features:  65%|██████▌   | 17/26 [00:39<00:22,  2.44s/it]CLIP features:  69%|██████▉   | 18/26 [00:42<00:19,  2.41s/it]CLIP features:  73%|███████▎  | 19/26 [00:44<00:16,  2.42s/it]CLIP features:  77%|███████▋  | 20/26 [00:46<00:14,  2.40s/it]CLIP features:  81%|████████  | 21/26 [00:49<00:11,  2.35s/it]CLIP features:  85%|████████▍ | 22/26 [00:51<00:09,  2.36s/it]CLIP features:  88%|████████▊ | 23/26 [00:53<00:07,  2.40s/it]CLIP features:  92%|█████████▏| 24/26 [00:56<00:04,  2.45s/it]CLIP features:  96%|█████████▌| 25/26 [00:59<00:02,  2.48s/it]CLIP features: 100%|██████████| 26/26 [00:59<00:00,  1.85s/it]CLIP features: 100%|██████████| 26/26 [00:59<00:00,  2.29s/it]
+saved cache: /projectnb/ec500wc/projects/project_team_9/baseline_CLIP/outputs/cache_clip/test__openai__clip-vit-base-patch32.npy (805, 512)
+split: train=285 val=72 (seed=42)
+epoch 001/200  train_mse=1326.4928  val_mse=843.4696  val_wR2=-1.6495
+epoch 010/200  train_mse=1302.9405  val_mse=824.2634  val_wR2=-1.6030
+epoch 020/200  train_mse=1277.7654  val_mse=803.7675  val_wR2=-1.5528
+epoch 030/200  train_mse=1253.1279  val_mse=783.9002  val_wR2=-1.5036
+epoch 040/200  train_mse=1229.5250  val_mse=764.9569  val_wR2=-1.4562
+epoch 050/200  train_mse=1206.5922  val_mse=746.6291  val_wR2=-1.4098
+epoch 060/200  train_mse=1184.4649  val_mse=729.0143  val_wR2=-1.3647
+epoch 070/200  train_mse=1163.0613  val_mse=712.0895  val_wR2=-1.3209
+epoch 080/200  train_mse=1142.5087  val_mse=695.8710  val_wR2=-1.2785
+epoch 090/200  train_mse=1122.5947  val_mse=680.2478  val_wR2=-1.2373
+epoch 100/200  train_mse=1103.3260  val_mse=665.1933  val_wR2=-1.1971
+epoch 110/200  train_mse=1084.5757  val_mse=650.6463  val_wR2=-1.1580
+epoch 120/200  train_mse=1066.4178  val_mse=636.6030  val_wR2=-1.1197
+epoch 130/200  train_mse=1048.7701  val_mse=623.0455  val_wR2=-1.0825
+epoch 140/200  train_mse=1031.7616  val_mse=610.1051  val_wR2=-1.0466
+epoch 150/200  train_mse=1015.2664  val_mse=597.5656  val_wR2=-1.0115
+epoch 160/200  train_mse=999.2108  val_mse=585.4081  val_wR2=-0.9772
+epoch 170/200  train_mse=983.6302  val_mse=573.6582  val_wR2=-0.9438
+epoch 180/200  train_mse=968.5954  val_mse=562.4530  val_wR2=-0.9116
+epoch 190/200  train_mse=954.0333  val_mse=551.6133  val_wR2=-0.8801
+epoch 200/200  train_mse=939.8092  val_mse=541.0505  val_wR2=-0.8493
+{
+  "protocol": {
+    "backbone": "openai/clip-vit-base-patch32",
+    "head": "nn.Linear(D,5,bias=False)",
+    "split": "80%/20% random seed=42",
+    "n_train": 285,
+    "n_val": 72,
+    "epochs": 200,
+    "batch_size": 64,
+    "lr": 0.001,
+    "weight_decay": 0.1,
+    "loss": "unweighted MSE (grams)",
+    "checkpoint": "epoch-200"
+  },
+  "history_tail": [
+    {
+      "epoch": 196,
+      "train_mse": 945.4447171395285,
+      "val_mse": 545.2065582275391,
+      "val_weighted_R2": -0.8614682938631495,
+      "wrss": 85433.41100678148,
+      "wtss": 45895.71147035677
+    },
+    {
+      "epoch": 197,
+      "train_mse": 944.0374301843476,
+      "val_mse": 544.1534576416016,
+      "val_weighted_R2": -0.8583908919708714,
+      "wrss": 85292.17139091747,
+      "wtss": 45895.71147035677
+    },
+    {
+      "epoch": 198,
+      "train_mse": 942.6166141978481,
+      "val_mse": 543.1078033447266,
+      "val_weighted_R2": -0.8553254647143103,
+      "wrss": 85151.48195513309,
+      "wtss": 45895.71147035677
+    },
+    {
+      "epoch": 199,
+      "train_mse": 941.2272236071135,
+      "val_mse": 542.0672149658203,
+      "val_weighted_R2": -0.8522761244277262,
+      "wrss": 85011.5306393039,
+      "wtss": 45895.71147035677
+    },
+    {
+      "epoch": 200,
+      "train_mse": 939.8092220908717,
+      "val_mse": 541.0505065917969,
+      "val_weighted_R2": -0.849286769180168,
+      "wrss": 84874.33001721249,
+      "wtss": 45895.71147035677
+    }
+  ],
+  "best_val_weighted_R2": -0.849286769180168,
+  "final_val": {
+    "epoch": 200,
+    "train_mse": 939.8092220908717,
+    "val_mse": 541.0505065917969,
+    "val_weighted_R2": -0.849286769180168,
+    "wrss": 84874.33001721249,
+    "wtss": 45895.71147035677
+  },
+  "public": {
+    "Dry_Green_g": -0.6184343975214488,
+    "Dry_Dead_g": -0.10099638746370676,
+    "Dry_Clover_g": 0.056574024367226916,
+    "GDM_g": -1.085800143149772,
+    "Dry_Total_g": -1.6108733034490172,
+    "weighted_R2": -0.7469464940599704
+  },
+  "private": {
+    "Dry_Green_g": -0.8539722206959537,
+    "Dry_Dead_g": -0.19780673212230204,
+    "Dry_Clover_g": 0.04871832026115308,
+    "GDM_g": -1.451912503816105,
+    "Dry_Total_g": -1.8462477359369136,
+    "weighted_R2": -0.8662439535144335
+  },
+  "all_test": {
+    "Dry_Green_g": -0.7195559356490311,
+    "Dry_Dead_g": -0.14434246383240223,
+    "Dry_Clover_g": 0.05281984749162372,
+    "GDM_g": -1.2410832764445905,
+    "Dry_Total_g": -1.6884897825300413,
+    "weighted_R2": -0.7953933158349087
+  }
+}
+wrote /projectnb/ec500wc/projects/project_team_9/baseline_CLIP/outputs/results_matched_baseline.json
+wrote /projectnb/ec500wc/projects/project_team_9/baseline_CLIP/outputs/epoch_history.csv
+wrote /projectnb/ec500wc/projects/project_team_9/baseline_CLIP/outputs/clip_mse_vs_epoch.png
+wrote /projectnb/ec500wc/projects/project_team_9/baseline_CLIP/outputs/clip_weighted_r2_vs_epoch.png
