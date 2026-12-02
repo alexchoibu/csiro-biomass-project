@@ -18,10 +18,10 @@ Since both sets of weight has its adventage and disadventage, we want to compare
 ## Result
 
 ### Training Loss vs. Epoch
-![MSE](../outputs/dinov3_vitl16_sat_vs_lvd_mse.png)
+![MSE](figs/dinov3_vitl16_sat_vs_lvd_mse.png)
 
 
 ### Accuracy vs. Epoch
-![Weighted_R2](../info_figs/dinov3_vitl16_sat_vs_lvd_weighted_r2.png)
+![Weighted_R2](figs/dinov3_vitl16_sat_vs_lvd_weighted_r2.png)
 
 If ViT will be used in the next step of our project, we will choose weight pretrained on LVD-1689M, since above figures shows that the general performance of LVD-1689M's run is better.
