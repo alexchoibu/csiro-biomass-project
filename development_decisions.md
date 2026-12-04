@@ -45,21 +45,26 @@ Here $W_{\mathrm{down}}$ maps $d+1$ inputs to 256 hidden units, $W_{\mathrm{up}}
 
 ## Data Augmentation
 
+Main Idea: *Why does data augmentation work? It broadens the distribution of training data, and this can reduce the gap between the training data and the test data.*
+
 Textbook Section 36
 
-## Hyperparameters (DINOv3_data_augmentation_v1.ipynb)
+## Hyperparameters (DINOv3_data_augmentation.ipynb)
 
-1. NUM_EPOCHS: 100
-2. SEED: 42
-3. HF_MODEL_ID: `facebook/dinov3-vitl16-pretrain-lvd1689m`
-4. Image size: 224 × 224 pixels
-5. Train/validation split: 80% / 20%
-6. Batch size: 64
-7. DataLoader num_workers: 2
-8. Fine-tuned Transformer blocks (`last_n`): 2
-9. LAMBDA_NDVI: 0.1 (NDVI-assisted run only)
-10. Optimizer: AdamW
-11. Backbone block and output norm learning rate: `1e-5`
-12. Biomass and NDVI head learning rate: `1e-3` (the biomass-only run has no NDVI head)
-13. Weight decay: 0.01
-14. Training loss: biomass MSE + `LAMBDA_NDVI` × standardized NDVI MSE; biomass MSE only for the no-auxiliary run
+1. NUM_EPOCHS_MAIN: 20 for the biomass model.
+2. NUM_EPOCHS_NDVI: 20 for the independent NDVI predictor.
+3. SEED: 42 for model initialization, image split, and training shuffles.
+4. HF_MODEL_ID: `facebook/dinov3-vitl16-pretrain-lvd1689m`.
+5. Image size: 224 × 224 pixels. RGB normalization uses the model's `AutoImageProcessor.image_mean` and `image_std`.
+6. Image transforms: resize, tensor conversion, and normalization; no random augmentation is applied yet.
+7. Train/validation split: 80% / 20% by image, using the fixed seed.
+8. Batch size: 64 for biomass training, NDVI training, validation, and test inference.
+9. DataLoader `num_workers`: 2 for biomass and test loaders; 0 for NDVI loaders.
+10. Backbone: frozen DINOv3; mean pool patch tokens after excluding CLS and register tokens (`feature_extraction_mode="avgpool"`).
+11. Biomass fusion MLP: LayerNorm, a `d+1 → 256 → d` bottleneck with GELU, and residual scale 0.1; the final linear head outputs five biomass values.
+12. NDVI head: a separate `d → 1` linear layer without bias.
+13. NDVI normalization: mean and population standard deviation (`ddof=0`) computed from the training images only; train/validation biomass inputs use measured NDVI, while test inference uses predicted NDVI.
+14. Biomass optimizer: AdamW over the trainable fusion MLP and output head, learning rate `1e-3`, weight decay `0.1`.
+15. NDVI optimizer: AdamW over the independent NDVI head, learning rate `1e-3`, weight decay `0.1`.
+16. Training losses: biomass MSE and standardized NDVI MSE are optimized separately; there is no combined loss or `LAMBDA_NDVI` in this notebook.
+17. Validation metric: global weighted $R^2$ across five biomass targets, with weights `[0.1, 0.1, 0.1, 0.2, 0.5]`.
