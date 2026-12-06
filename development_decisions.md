@@ -67,21 +67,20 @@ Error is raised for some reason during training. When I increased the `cores` se
 
 ### Method of data transform
 
-Original image size is  $2000 \times 1000$ (pixels), so we apply a random augmenting method to each view. Then split an original image to left view and right view, each is $1000 \times 1000$ (pixels). 
-
-(Before the sequence described above, I first apply augmenting transform, then split the images to lef and right view)
+Original image size is $2000 \times 1000$ (pixels). We first split it into left and right views, each $1000 \times 1000$ (pixels), then apply the selected augmentation independently to each view before resizing.
 
 1. Adjusted EV
-2. Adjusted color temperature
-3. Horizontal mirror
-4. Vertical mirror
+2. Horizontal mirror
+3. Vertical mirror
+4. ColorJitter
+5. Random rotation
 
 When applying test dataset, the image is also splited into left and right views and sent into the trained model.
 
 
 
 
-## Hyperparameters (DINOv3_data_augmentation_v2.ipynb)
+## Hyperparameters (DINOv3_data_augmentation_v4.ipynb)
 
 1. NUM_EPOCHS_MAIN: 20 for the biomass model.
 2. NUM_EPOCHS_NDVI: 20 for the separate NDVI prediction head.
@@ -89,9 +88,9 @@ When applying test dataset, the image is also splited into left and right views 
 4. HF_MODEL_ID: `facebook/dinov3-vitl16-pretrain-lvd1689m`.
 5. Image input: split each 2000 × 1000 image into left and right 1000 × 1000 views; transform each view independently and resize each to 224 × 224 pixels. Stack the two views for both heads during training, validation, and test inference.
 6. Image normalization: convert each resized view to a tensor and use the model's `AutoImageProcessor.image_mean` and `image_std`. Validation and test views receive only resize, tensor conversion, and normalization.
-7. Augmentation amount: `RATIO_AUG = 0.3`, yielding 86 augmented samples in addition to 285 original training images in the recorded run. Augmented samples are drawn only from the training subset.
-8. Augmentation shares: 25% each for EV, color temperature, horizontal mirror, and vertical mirror. The recorded run allocated 22, 22, 21, and 21 samples, respectively.
-9. Augmentation parameters: EV is sampled uniformly from `[-1.5, 1.5]`; color temperature from `[2500, 4500]` K relative to `NEUTRAL_KELVIN = 3100` K. A selected mirror transform flips with probability 1.0. The selected transform is applied independently to the left and right views before resize.
+7. Augmentation amount: `RATIO_AUG = 0.3`, yielding 86 augmented samples in addition to 285 original training images. Augmented samples are drawn only from the training subset.
+8. Augmentation shares: 20% each for EV, horizontal mirror, vertical mirror, ColorJitter, and random rotation; 86 samples allocate 18 to EV and 17 to each other type.
+9. Augmentation parameters: EV is sampled uniformly from `[-1.5, 1.5]`; each mirror flips with probability 1.0; ColorJitter uses brightness, contrast, and saturation `0.2` and hue `0.05`; rotation is sampled within ±10°. The selected transform is applied independently to the left and right views before resize.
 10. Train/validation split: 80% / 20% by image, using the fixed seed; augmentation is applied only to training images.
 11. Batch size: 64 images for biomass training, NDVI training, validation, and test inference; each image contains two views.
 12. DataLoader `num_workers`: 0 for biomass, NDVI, validation, and test loaders.
