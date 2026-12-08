@@ -1,0 +1,70 @@
+{
+  "protocol": {
+    "backbone": "facebook/dinov3-vitl16-pretrain-lvd1689m",
+    "features": "two-view avgpool + predicted NDVI (teammate regressor match)",
+    "head": "five XGBRegressor (one per target)",
+    "split": "torch.random_split 80/20",
+    "ratio_aug": 0.3,
+    "n_train_expanded": 371,
+    "n_val": 72,
+    "feature_dim": 1025,
+    "xgb": {
+      "max_depth": 4,
+      "learning_rate": 0.05,
+      "n_estimators": 500,
+      "subsample": 0.8,
+      "colsample_bytree": 0.8,
+      "early_stopping_rounds": 50,
+      "best_iterations": [
+        486,
+        333,
+        497,
+        194,
+        498
+      ]
+    }
+  },
+  "train": {
+    "mse": 0.12396031618118286,
+    "Dry_Green_g": 0.9999974566974288,
+    "Dry_Dead_g": 0.9999071528654895,
+    "Dry_Clover_g": 0.9999972521029576,
+    "GDM_g": 0.9991341602290049,
+    "Dry_Total_g": 0.9999942474346426,
+    "weighted_R2": 0.9998548018891837
+  },
+  "val": {
+    "mse": 113.65409088134766,
+    "Dry_Green_g": 0.7014506459236145,
+    "Dry_Dead_g": 0.46235281229019165,
+    "Dry_Clover_g": 0.8607511222362518,
+    "GDM_g": 0.7338230013847351,
+    "Dry_Total_g": 0.6815946102142334,
+    "weighted_R2": 0.7731600595310824
+  },
+  "public": {
+    "Dry_Green_g": 0.6101282658388398,
+    "Dry_Dead_g": 0.32129168595666946,
+    "Dry_Clover_g": 0.40521853255281615,
+    "GDM_g": 0.5766323701481313,
+    "Dry_Total_g": 0.4344263888615262,
+    "weighted_R2": 0.6023324821632352
+  },
+  "private": {
+    "Dry_Green_g": 0.5502320828307301,
+    "Dry_Dead_g": 0.1771079102673202,
+    "Dry_Clover_g": 0.4781453496203466,
+    "GDM_g": 0.40316705350386495,
+    "Dry_Total_g": 0.3539399979492607,
+    "weighted_R2": 0.5367320626144474
+  },
+  "all_test": {
+    "Dry_Green_g": 0.5843204424079369,
+    "Dry_Dead_g": 0.23948006944558053,
+    "Dry_Clover_g": 0.4403035178872673,
+    "GDM_g": 0.5008038143218616,
+    "Dry_Total_g": 0.4021499896615516,
+    "weighted_R2": 0.5710950613335202
+  },
+  "note": "Features aligned with feat/regressor-sweep sklearn/TabPFN heads; head is XGBoost."
+}

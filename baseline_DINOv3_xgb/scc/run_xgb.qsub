@@ -1,0 +1,47 @@
+#!/bin/bash -l
+#$ -P ec500wc
+#$ -N dinov3_xgb
+#$ -l gpus=1
+#$ -l gpu_c=7.0
+#$ -l h_rt=08:00:00
+#$ -pe omp 4
+#$ -j y
+#$ -o logs/dinov3_xgb_$JOB_ID.log
+#$ -cwd
+
+# From package root:
+#   cd /projectnb/ec500wc/projects/project_team_9/baseline_DINOv3_xgb
+#   mkdir -p logs outputs
+#   qsub scc/run_xgb.qsub
+
+set -euo pipefail
+
+PROJECT_ROOT="/projectnb/ec500wc/projects/project_team_9/baseline_DINOv3_xgb"
+DATA_ROOT="/projectnb/ec500wc/projects/project_team_9/CSIRO_image2biomass"
+cd "$PROJECT_ROOT"
+mkdir -p logs outputs
+
+echo "Host: $(hostname)"
+echo "Job start: $(date)"
+ls -ld "$DATA_ROOT" "$PROJECT_ROOT"
+nvidia-smi || true
+
+export PATH="$HOME/.local/bin:$PATH"
+module load python3/3.10.12 || true
+source ~/.bashrc || true
+
+python -c "import torch, torchvision, transformers, xgboost; print('torch', torch.__version__, 'cuda', torch.cuda.is_available()); print('torchvision', torchvision.__version__); print('transformers', transformers.__version__); print('xgboost', xgboost.__version__)"
+
+python scc/extract_dinov3_features.py \
+  --data-root "$DATA_ROOT" \
+  --project-root "$PROJECT_ROOT" \
+  --out-dir "$PROJECT_ROOT/outputs" \
+  --batch-size 64 \
+  --seed 42
+
+python scc/train_xgb.py \
+  --project-root "$PROJECT_ROOT" \
+  --out-dir "$PROJECT_ROOT/outputs" \
+  --seed 42
+
+echo "Job end: $(date)"
