@@ -1,0 +1,18 @@
+# Large / regenerated artifacts — keep the PR merge-light
+outputs/cache_dinov3/
+outputs/**/*.npy
+outputs/**/*.pkl
+outputs/**/*.joblib
+outputs/**/*.json.backup
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+logs/
+*.log
+
+# Do not commit HF/model weight dumps
+checkpoints/
+*.pth
+*.pt
+*.bin
+*.safetensors

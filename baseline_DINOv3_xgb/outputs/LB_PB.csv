@@ -1,0 +1,2 @@
+method,val_weighted_R2,val_mse,public_weighted_R2,private_weighted_R2
+DINOv3_twoView_NDVI_XGBoost,0.7731600595310824,113.65409088134766,0.6023324821632352,0.5367320626144474
