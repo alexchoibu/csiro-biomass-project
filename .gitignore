@@ -4,9 +4,6 @@ SCC_ec500.pdf
 # Biomass Dataset
 CSIRO_image2biomass/*
 
-# outputs
-outputs/*
-
 # local env mimic and cache
 .venv/
 __pycache__/
