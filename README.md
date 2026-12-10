@@ -71,7 +71,7 @@ pip install peft
 
 ### 3. Data
 
-Place the CSIRO Image2Biomass dataset in a folder named `CSIRO_image2biomass/` at the root of the repository:
+Download the [CSIRO Image2Biomass dataset](https://www.kaggle.com/competitions/csiro-biomass/data) from Kaggle and place it in a folder named `CSIRO_image2biomass/` at the root of the repository:
 
 ```text
 CSIRO_image2biomass/
