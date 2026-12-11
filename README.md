@@ -1,4 +1,4 @@
-# csiro-biomass-project
+# Pasture Dry Biomass Estimation from Top-View RGB Images (CSIRO - Image2Biomass Prediction Competition
 Code repository for attempting the CSIRO image2biomass challenge for a Boston University EC 500 project
 
 ## Main Pipeline (`main.ipynb`)
