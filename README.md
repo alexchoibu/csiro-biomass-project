@@ -71,6 +71,14 @@ pip install peft
 
 ### 3. Data
 
+<p align="center">
+   <img width="250" height="125" alt="ID7850481" src="https://github.com/user-attachments/assets/6f619e2b-0b5f-4909-bf6e-209663f7ad1f" />
+   <img width="250" height="125" alt="ID61833032" src="https://github.com/user-attachments/assets/7e01f36c-2fcf-4439-9514-8e9e013c6083" />
+   <img width="250" height="125" alt="ID147528735" src="https://github.com/user-attachments/assets/fa6e06cb-d12e-456b-a05e-5377eee3f21f" />
+   <br>
+   <em>Example Training Images</em>
+</p>
+
 Either download the [CSIRO Image2Biomass dataset](https://www.kaggle.com/competitions/csiro-biomass/data) from Kaggle and place it in a folder named `CSIRO_image2biomass/` at the root of the repository:
 
 ```text
