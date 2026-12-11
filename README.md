@@ -71,7 +71,7 @@ pip install peft
 
 ### 3. Data
 
-Download the [CSIRO Image2Biomass dataset](https://www.kaggle.com/competitions/csiro-biomass/data) from Kaggle and place it in a folder named `CSIRO_image2biomass/` at the root of the repository:
+Either download the [CSIRO Image2Biomass dataset](https://www.kaggle.com/competitions/csiro-biomass/data) from Kaggle and place it in a folder named `CSIRO_image2biomass/` at the root of the repository:
 
 ```text
 CSIRO_image2biomass/
@@ -80,6 +80,8 @@ CSIRO_image2biomass/
 ├── train.csv
 └── test.csv
 ```
+
+Or, run on the Boston University SCC with access to the dataset saved at /projectnb/ec500wc/projects/project_team_9/CSIRO_image2biomass/.
 
 ### 4. Running the Code
 
